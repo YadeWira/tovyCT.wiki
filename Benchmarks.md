@@ -24,6 +24,26 @@ All numbers on an 85 MB text corpus, on one machine, medians of three runs.
 | bzip2 -9 | 20.78 % | 11 MB/s | 35 MB/s |
 | zstd -19 | 20.18 % | 4 MB/s | 1087 MB/s |
 
+## enwik8 (Large Text Compression Benchmark)
+
+100,000,000 bytes of Wikipedia, same machine, one thread. The bsc row is its
+3.4.0 CLI with the default LZP preprocessing:
+
+| setting | ratio | compress | decompress |
+|---|---|---|---|
+| tovyCT `fast` (8 MiB blocks) | 23.76 % | 15.4 MB/s | 28.8 MB/s |
+| bsc `-b8 -e1` | 23.77 % | 20.5 MB/s | — |
+| tovyCT `compact` (16 MiB) | 22.91 % | 14.6 MB/s | 24.5 MB/s |
+| bsc `-b16 -e1` | 22.92 % | — | — |
+| tovyCT `max` (16 MiB) | 22.65 % | 9.5 MB/s | 9.1 MB/s |
+| bsc `-b16 -e2` | 22.75 % | 12.1 MB/s | — |
+| tovyCT `max -b 64` | 21.38 % | 8.7 MB/s | 7.1 MB/s |
+| bsc `-b64 -e2` | 21.48 % | 10.4 MB/s | — |
+
+For reference, the public table lists bsc-m03 at 20.29 %, bzip3 at 20.75 % and
+bsc 3.25 at 20.79 % on the same file with much larger blocks (up to 1 GB) and on
+other hardware.
+
 ## Against libbsc at the same block size
 
 | setting | ratio |
