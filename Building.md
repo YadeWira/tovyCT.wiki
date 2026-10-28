@@ -51,6 +51,16 @@ scripts/build.sh --libsais --portable --target win64
 scripts/build.sh --libsais --target linux-arm64
 ```
 
+## CI
+
+`.github/workflows/ci.yml` builds and tests Linux x86-64, Linux AArch64, Linux
+x86, macOS AArch64, Windows x86-64 and Windows x86, then compares the SHA-256 of
+a compressed sample across the six jobs: the compressed output is byte-identical
+on every architecture. The unit tests, the C API tests, the text transform test,
+the BLAKE3 known-answer test and full stream round-trips run in each job; a
+generated prose sample makes sure the text transform is on the tested path.
+Separate jobs run the fuzzers and a build with Pascal range and overflow checks.
+
 ## Tests
 
 ```sh

@@ -54,4 +54,6 @@ mechanism works on the machine.
 - **Changelog**: [`CHANGELOG.md`](https://github.com/YadeWira/tovyCT/blob/master/CHANGELOG.md)
 - **Source, issues and releases**: <https://github.com/YadeWira/tovyCT>
 
-Pages: [Building](Building) · [Benchmarks](Benchmarks)
+Pages: [Building](Building) · [CLI](CLI) · [C API](C-API) ·
+[Text transform](Text-transform) · [Benchmarks](Benchmarks) ·
+[Decoder safety](Decoder-safety)

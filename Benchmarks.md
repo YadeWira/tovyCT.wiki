@@ -40,8 +40,21 @@ All numbers on an 85 MB text corpus, on one machine, medians of three runs.
 | tovyCT `max -b 64` | 16.67 % |
 
 tovyCT beats bsc's coder at every size; against the full CLI the difference is
-its LZP stage, 0.03-0.05 points, which is not wired in on purpose. Block size is
-the remaining lever.
+its LZP stage, 0.03-0.05 points, which is not wired in on purpose: a
+preprocessing layer and its decoder would cost more than they return. Block size
+is the remaining lever (`max -b 64` reaches 16.67 % for about twice the time).
+
+Against format v3, which had no text transform, every preset is 0.11 points
+smaller at the same compression speed, and decoding is faster: the transformed
+block is shorter, so the inverse BWT has less to walk.
+
+Decoding runs in C kernels: the encoder stores the LF-chain row of every
+4096-byte output chunk (taken from the inverse suffix array, about 0.1 % of the
+block), so the decoder walks eight independent chains instead of one serial one.
+That took decompression from 9.5 to 42 MB/s when it was introduced.
+
+Small files pay little for the container: the headers are varints, so a 100-byte
+file becomes 115 bytes and an empty one 8.
 
 ## Text transform
 
