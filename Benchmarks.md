@@ -92,6 +92,17 @@ German −0.43/−0.75 %, Italian −0.08 %, Portuguese −1.03 %, Russian −1.
 Chinese and Japanese blocks skip the transform. A UTF-8-aware dictionary was
 measured and made results worse, so the transform stays ASCII-only.
 
+## Segmented entropy payloads (`-S K`, format v5)
+
+Single 16 MiB block, decoded at `-T 8`:
+
+| streams | ratio | decode T1 | decode T8 |
+|---|---|---|---|
+| 1 (v4) | 19.5253 % | 26.3 MB/s | 25.7 MB/s |
+| 2 | 19.5545 % | 24.2 MB/s | 29.3 MB/s |
+| 4 | 19.5857 % | 25.5 MB/s | 34.3 MB/s |
+| 8 | 19.6217 % | 24.0 MB/s | 37.5 MB/s |
+
 ## Decode sandbox cost
 
 Guard pages on the decode path cost 2-4 % (46-49 MB/s against 48-49 on the

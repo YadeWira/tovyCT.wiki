@@ -1,7 +1,7 @@
 # CLI
 
 ```
-tvct c <input> [output] [-l fast|compact|max] [-b MB|auto] [-T N] [-a] [-s]
+tvct c <input> [output] [-l fast|compact|max] [-b MB|auto] [-T N] [-a] [-s] [-S K]
                         [-x off|auto|best] [-H]
 tvct d <input> [output] [-T N]           decompress
 tvct t <input>                           verify the CRCs without writing output
@@ -56,5 +56,10 @@ blocks.
   decompressing. Without it each block is still covered by a CRC-32C seeded with
   its index, so a corrupt, reordered or missing block is caught either way; the
   digest adds cryptographic strength for archiving at about 350 MB/s.
+- `-S K` splits every block's entropy payload into K independently coded
+  streams (2..8, format v5), so the decoder can run them on K threads when a
+  block has cores to spare. Costs about 0.03 points of ratio with two streams
+  and 0.10 with eight; on a single 16 MiB block at `-T 8` it takes decode from
+  25.7 to 37.5 MB/s. Streams without it stay v4 and the reader takes both.
 - `--no-guard` disables the decode sandbox; `--guard-check` exits non-zero when
   the sandbox fails to catch a deliberate out-of-bounds write.
