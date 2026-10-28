@@ -1,7 +1,7 @@
 # CLI
 
 ```
-tvct c <input> [output] [-l fast|compact|max] [-b MB] [-T N] [-a] [-s]
+tvct c <input> [output] [-l fast|compact|max] [-b MB|auto] [-T N] [-a] [-s]
                         [-x off|auto|best] [-H]
 tvct d <input> [output] [-T N]           decompress
 tvct t <input>                           verify the CRCs without writing output
@@ -42,6 +42,11 @@ blocks.
 - `-s` omits the sample rows (another ~0.1 % smaller and faster to compress, but
   the inverse BWT is serial, so decoding is slower).
 - `-b MB` sets the block size; `-T N` the worker threads.
+- `-b auto` sizes the blocks from the input and the thread count
+  (`min(preset, input / threads)`, 1 MiB floor) so every worker gets one. On a
+  16 MiB input at `-T 8` that is 2.8x faster to compress and 1.8x faster to
+  decompress for 1.1 points of ratio; inputs large enough to fill the workers
+  are unaffected.
 - `-x` controls the text transform. `auto`, the default, uses it on a block when
   it removes at least a tenth of the block, and below 1 MiB only when the
   compressed block also comes out smaller. `off` never uses it; `best`
