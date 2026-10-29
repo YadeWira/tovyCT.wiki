@@ -17,7 +17,7 @@ A change that needs new syntax becomes v5.
 | Linux | AArch64 | built and tested in CI; output byte-identical to x86-64 |
 | Linux | x86 (32-bit) | built and tested in CI; output byte-identical to x86-64 |
 | Windows (7 and later) | x86-64 | built and tested in CI on a Windows runner; also validated in a Windows 10 VM |
-| Windows (7 and later) | x86 | built and tested in CI on a Windows runner; also validated in a Windows 7 VM |
+| Windows (XP and later) | x86 | built and tested in CI on a Windows runner; also validated on Windows XP SP3 and in a Windows 7 VM |
 | macOS | AArch64 | built and tested in GitHub Actions |
 
 macOS x86-64 is not built (discarded by decision); ARMv7 was dropped.
