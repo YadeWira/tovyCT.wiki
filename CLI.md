@@ -57,9 +57,10 @@ blocks.
   its index, so a corrupt, reordered or missing block is caught either way; the
   digest adds cryptographic strength for archiving at about 350 MB/s.
 - `-S K` splits every block's entropy payload into K independently coded
-  streams (2..8, format v5), so the decoder can run them on K threads when a
-  block has cores to spare. Costs about 0.03 points of ratio with two streams
-  and 0.10 with eight; on a single 16 MiB block at `-T 8` it takes decode from
-  25.7 to 37.5 MB/s. Streams without it stay v4 and the reader takes both.
+  streams (2..8, format v5), so the decoder can run them on several threads
+  when a block has cores to spare. Costs 0.04 points of ratio with two streams
+  and 0.06 with four. On the 85 MiB corpus at `-T 8` decode goes from 85.3 to
+  110.7 MB/s with two and 114.2 with four; on a single 16 MiB block, 26.1 to
+  34.0 and 38.6. Streams without it stay v4 and the reader takes both.
 - `--no-guard` disables the decode sandbox; `--guard-check` exits non-zero when
   the sandbox fails to catch a deliberate out-of-bounds write.

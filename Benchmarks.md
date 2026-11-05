@@ -94,14 +94,16 @@ measured and made results worse, so the transform stays ASCII-only.
 
 ## Segmented entropy payloads (`-S K`, format v5)
 
-Single 16 MiB block, decoded at `-T 8`:
+85 MiB corpus, `-T 8`:
 
-| streams | ratio | decode T1 | decode T8 |
-|---|---|---|---|
-| 1 (v4) | 19.5253 % | 26.3 MB/s | 25.7 MB/s |
-| 2 | 19.5545 % | 24.2 MB/s | 29.3 MB/s |
-| 4 | 19.5857 % | 25.5 MB/s | 34.3 MB/s |
-| 8 | 19.6217 % | 24.0 MB/s | 37.5 MB/s |
+| streams | ratio | decode |
+|---|---|---|
+| 1 (v4) | 17.35 % | 85.3 MB/s |
+| 2 | 17.39 % | 110.7 MB/s |
+| 4 | 17.41 % | 114.2 MB/s |
+
+Single 16 MiB block, `-T 8`: 26.1 MB/s without segments, 34.0 with two, 38.6
+with four.
 
 ## Decode sandbox cost
 
