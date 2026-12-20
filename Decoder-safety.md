@@ -9,7 +9,11 @@ Each compressed block carries a CRC-32C of its whole body, checked before
 anything is decoded, and a CRC-32C of its original bytes seeded with the block's
 index, checked after: a corrupt, swapped or duplicated block fails. The decoder
 validates the stream header, every varint, the method byte, the BWT size, the
-primary index and every sample row against the sizes it was given. A declared
+primary index and every sample row against the sizes it was given. That sample
+row check read one row per block until 1.2: a stream built with a bad row then
+indexed the LF table out of bounds, a crash through the C API with the sandbox
+off. Every row is checked now, and the kernel clamps a row that is out of range
+as a second line of defence. A declared
 total size is also checked for plausibility before any buffer is allocated:
 real data does not compress better than about 1000:1 (16 MiB of zeros is 997:1),
 so anything above 4096:1 plus 1 MiB is treated as corruption. A fabricated
@@ -49,8 +53,9 @@ blocks share no state.
 ## Guard pages
 
 On top of the checks, the decode path runs in a sandbox. Every buffer it writes
-to — the QLFC output, the transformed block, the final block — and the copy of
-the compressed payload it reads from end exactly at a page mapped `PROT_NONE`,
+to — the QLFC output, the final block, the LF table of the inverse BWT, and the
+transformed block when it is not inverted in place — and the buffer it reads the
+compressed payload from end exactly at a page mapped `PROT_NONE`,
 so a read or write one byte past either buffer faults at that byte instead of
 touching the next allocation. `tvct_guard_run()` catches the fault and returns a
 decode error, so a hostile stream costs a failed block, not the process.
@@ -68,7 +73,8 @@ fault is caught, which is how CI tests the mechanism on every run.
 
 The evidence is measurement, not proof:
 
-- `tests/fuzz_qlfc.c` fuzzes the static and the adaptive coder, and
+- `tests/fuzz_qlfc.c` fuzzes the static, the adaptive and the fast coder (one
+  binary per coder), and
   `tests/fuzz_text.c` the text transform (hostile transformed blocks, and
   encode-decode round trips of arbitrary data), all with coverage,
   AddressSanitizer and UBSan. These are the targets where libFuzzer sees the
@@ -84,7 +90,12 @@ The evidence is measurement, not proof:
 - `tests/test_truncate.c` walks every prefix, appends bytes and flips bits.
 - `tests/test_hostile.c` feeds fabricated streams: absurd totals, blocks larger
   than the stream, undefined method bytes, out-of-range BWT sizes and primary
-  indexes, swapped blocks, and a tampered or truncated digest.
+  indexes, sample rows out of range in a real block, swapped blocks, and a
+  tampered or truncated digest.
+- `tests/test_kernels.c` runs the inverse BWT kernel on real BWTs, with and
+  without sample rows, at sizes around the chunk size and around the 16 MiB
+  packed-table limit, with the LF table fenced by canaries while rows and
+  primary indexes out of range go through it.
 
 An earlier round of "80 million executions" turned out to be worthless: the seed
 corpus was from an older format, which the decoder rejects at the version byte,
