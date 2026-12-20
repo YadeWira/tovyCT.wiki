@@ -105,6 +105,41 @@ measured and made results worse, so the transform stays ASCII-only.
 Single 16 MiB block, `-T 8`: 26.1 MB/s without segments, 34.0 with two, 38.6
 with four.
 
+## Fast coder (`-f`, format v6)
+
+85 MiB corpus, 8 MiB blocks, text transform on. The fast coder is libbsc's third
+QLFC variant, one predictor per bit instead of the static coder's three.
+
+| | ratio | decode T1 | decode T8 |
+|---|---|---|---|
+| static (default) | 17.35 % | 27.5 MB/s | 91.6 MB/s |
+| fast (`-f`) | 17.70 % | 37.0 MB/s | 105.3 MB/s |
+
+Medians of eight interleaved runs on a machine shared with other jobs (load
+17-19 on 64 cores); on an idle machine the same build measured 29.8 -> 47.4 MB/s
+at one thread and 93 -> 119 at eight. The entropy stage alone goes from 49 to
+87 MB/s, and compression is about 14 % faster.
+
+## Decoder memory (1.2)
+
+Peak resident memory while decoding the 85 MiB corpus:
+
+| | before | 1.2 |
+|---|---|---|
+| `-T 1` | 107.5 MB | 58 MB |
+| `-T 8` | 443 MB | 345 MB |
+| `-T 1 -b 32` | 283 MB | 243 MB |
+| `-T 8 -b 32` | 506 MB | 466 MB |
+| `-T 8 -b 16` | 510 MB | 413 MB |
+| `tvct t -T 1` | 230 MB | 58 MB |
+
+The body is read straight into the guarded payload buffer, the inverse BWT
+writes straight into the output block (over the BWT bytes when the LF table is
+packed), and the LF table is a guarded buffer the caller hands to the kernel:
+kept between blocks for a single worker, released with the block when there are
+several. `tvct t` decodes into a sink instead of a memory stream. Decoding is
+not slower (26.4 -> 27.1 MB/s at one thread, 89.2 -> 90.8 at eight, same runs).
+
 ## Decode sandbox cost
 
 Guard pages on the decode path cost 2-4 % (46-49 MB/s against 48-49 on the
