@@ -1,11 +1,12 @@
 # CLI
 
 ```
-tvct c <input> [output] [-l fast|compact|max] [-b MB|auto] [-T N] [-a] [-s] [-S K]
-                        [-x off|auto|best] [-H]
+tvct c <input> [output] [-l fast|compact|max] [-b MB|auto] [-T N] [-a] [-f] [-s]
+                        [-S K] [-x off|auto|best] [-H]
 tvct d <input> [output] [-T N]           decompress
 tvct t <input>                           verify the CRCs without writing output
 tvct i <input>                           show the header and the original size
+tvct -h, --help                          show the help
 tvct --version                           print the version (also tvct_version())
 tvct --guard-check                       prove the decode sandbox works here
 ```
@@ -16,6 +17,10 @@ one worker per CPU, capped at 8. The compressed bytes do not depend on `-T`.
 
 Decoding runs under a guard-page sandbox by default (see
 [Decoder safety](Decoder-safety)); `--no-guard` turns it off.
+
+A decode that fails exits 1 and says why on standard error: `not a tovyCT
+stream` when the file does not start with the magic, `corrupt stream` otherwise.
+Asking for the help exits 0.
 
 ## Presets
 
@@ -39,9 +44,15 @@ blocks.
 ## Flags
 
 - `-a` selects the adaptive QLFC coder (about 1-2 % smaller, slower).
+- `-f` selects libbsc's fast QLFC coder (format v6): one predictor per bit
+  instead of the static coder's three. It costs 0.35 points of ratio (17.35 ->
+  17.70 % on the 85 MB corpus) and decodes 1.35-1.6x faster at one thread,
+  1.15-1.3x at eight; it compresses about 14 % faster too. The stream says v6,
+  which readers older than 1.2 refuse; it can be combined with `-S`.
 - `-s` omits the sample rows (another ~0.1 % smaller and faster to compress, but
   the inverse BWT is serial, so decoding is slower).
-- `-b MB` sets the block size; `-T N` the worker threads.
+- `-b MB` sets the block size: 1, 2, 4, 8, 16, 32 or 64 (MiB). Any other value
+  is an error; `-T N` sets the worker threads.
 - `-b auto` sizes the blocks from the input and the thread count
   (`min(preset, input / threads)`, 1 MiB floor) so every worker gets one. On a
   16 MiB input at `-T 8` that is 2.8x faster to compress and 1.8x faster to
