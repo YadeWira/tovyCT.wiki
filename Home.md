@@ -5,9 +5,12 @@ entropy coder), with a text transform in front of the BWT that folds capitals
 and replaces frequent words with short codes. Written in Free Pascal and C, with
 vectorised C kernels for the hot paths. MIT licence.
 
-**Status: 1.0, format v4 frozen.** Streams written by any 1.0 build decode with
-any other, and the compressed bytes are identical on every supported platform.
-A change that needs new syntax becomes v5.
+**Status: 1.2, format v4 frozen, v5 and v6 optional.** Streams written by any
+1.0 build decode with any other, and the compressed bytes are identical on every
+supported platform. Version 5 only says that a block split its entropy payload
+into several independently coded streams (`-S K`); version 6 only says that a
+block uses the fast QLFC coder (`-f`). Readers that predate v6 refuse a v6
+stream.
 
 ## Platforms
 
@@ -30,7 +33,9 @@ macOS x86-64 is not built (discarded by decision); ARMv7 was dropped.
 | `compact` | 16 MiB | static QLFC | yes | 17.10 % |
 | `max` | 16 MiB (32 MiB single block) | adaptive QLFC | no | 16.84 % |
 
-`-b MB` sets the block size directly; `-T N` the thread count.
+`-b MB` sets the block size directly; `-T N` the thread count. `-f` selects the
+fast QLFC coder (format v6): 17.70 % and a decode 1.35-1.6x faster at one
+thread.
 
 ## Quick start
 
